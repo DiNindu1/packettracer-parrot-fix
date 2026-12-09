@@ -224,11 +224,11 @@ if ! has_fuse2; then
     warn "FUSE 2 runtime library (libfuse.so.2) was not found."
     if command -v apt-get >/dev/null 2>&1; then
         if confirm "Attempt to install libfuse2 (or libfuse2t64)?"; then
-            apt-get update
+            apt-get update || warn "apt-get update failed; continuing (FUSE is not required for extraction)."
             if apt-cache show libfuse2 >/dev/null 2>&1; then
-                apt-get install -y libfuse2
+                apt-get install -y libfuse2 || warn "Could not install libfuse2; continuing."
             elif apt-cache show libfuse2t64 >/dev/null 2>&1; then
-                apt-get install -y libfuse2t64
+                apt-get install -y libfuse2t64 || warn "Could not install libfuse2t64; continuing."
             else
                 warn "Neither libfuse2 nor libfuse2t64 is available from your APT repositories."
             fi
