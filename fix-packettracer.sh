@@ -12,7 +12,7 @@
 #
 set -Eeuo pipefail
 
-readonly PTFIX_VERSION="1.0.0"
+readonly PTFIX_VERSION="1.0.1"
 readonly MARKER="# Managed by packettracer-parrot-fix"
 
 # Everything below can be overridden from the environment, e.g.
@@ -174,7 +174,8 @@ fi
 if [[ "${EUID}" -ne 0 ]]; then
     command -v sudo >/dev/null 2>&1 || die "sudo is required. Install sudo or run as root."
     log "Administrator privileges are required; requesting sudo."
-    exec sudo -E bash "${SCRIPT_PATH}" ${ORIG_ARGS[@]+"${ORIG_ARGS[@]}"}
+    exec sudo --preserve-env=PT_DIR,APPIMAGE,LAUNCHER,KEEP_BACKUPS \
+        bash "${SCRIPT_PATH}" "${ORIG_ARGS[@]}"
 fi
 
 # ------------------------------------------------------------ uninstall ----
@@ -183,8 +184,14 @@ if [[ "${MODE}" == "uninstall" ]]; then
         rm -f -- "${LAUNCHER}"
         log "Removed launcher: ${LAUNCHER}"
         latest_backup=""
-        for b in "${LAUNCHER}".bak.*; do [[ -e "${b}" ]] && latest_backup="${b}"; done
-        [[ -n "${latest_backup}" ]] && log "A previous launcher backup exists: ${latest_backup} (restore it manually if wanted)."
+        shopt -s nullglob
+        launcher_backups=("${LAUNCHER}".bak.*)
+        shopt -u nullglob
+
+        if ((${#launcher_backups[@]} > 0)); then
+            latest_backup="${launcher_backups[-1]}"
+            log "A previous launcher backup exists: ${latest_backup} (restore it manually if wanted)."
+        fi
     elif [[ -e "${LAUNCHER}" ]]; then
         warn "${LAUNCHER} was not created by this script; leaving it untouched."
     else

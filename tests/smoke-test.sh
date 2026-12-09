@@ -27,11 +27,16 @@ fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
 # Run the script with stdin closed (so it never prompts and never installs
 # packages) and show its full output if it fails.
 run_script() {
+     echo "DEBUG: Running fix-packettracer.sh $*"
+
     local out
     if ! out="$("${SCRIPT}" "$@" </dev/null 2>&1)"; then
+        echo "DEBUG: Installation script failed:"
         printf '%s\n' "${out}" >&2
         fail "fix-packettracer.sh $* exited with an error"
     fi
+
+    echo "DEBUG: Script completed successfully"
 }
 
 if "${SCRIPT}" --check >/dev/null 2>&1; then fail "--check should fail before install"; fi
