@@ -1,0 +1,24 @@
+# Cisco Packet Tracer installers and proprietary application files
+*.deb
+*.AppImage
+*.appimage
+
+# Extracted Cisco Packet Tracer application
+squashfs-root/
+**/squashfs-root/
+
+# Temporary extraction directories and backups
+.pt-extract.*/
+*.bak.*
+*.tmp.*
+
+# Logs and crash dumps
+*.log
+core
+core.*
+
+# Editor / OS files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
